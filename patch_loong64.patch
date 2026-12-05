@@ -1,36 +1,20 @@
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index e8171dccd..803aeb075 100644
+index bb6cff338..1a2f57d15 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
-@@ -5,14 +5,13 @@ on:
-     tags:
-       - "*"
- 
--permissions:
--  attestations: write
--  contents: write
--  id-token: write
--
- jobs:
-   build:
-     runs-on: ubuntu-latest
-+    permissions:
-+      attestations: write
-+      contents: write
-+      id-token: write
-     steps:
-       - name: Checkout
-         uses: actions/checkout@v6
-@@ -60,6 +59,8 @@ jobs:
-   publish-npm:
+@@ -63,8 +63,10 @@ jobs:
      needs: build
+     permissions:
+       contents: read
+-      id-token: write
++      # id-token: write
      runs-on: ubuntu-latest
 +    env:
 +      NPM_CONFIG_REGISTRY: https://${{ vars.LOONGDOTJS_NPM_REGISTRY }}
      steps:
        - uses: actions/checkout@v6
          with:
-@@ -73,15 +74,16 @@ jobs:
+@@ -79,15 +81,16 @@ jobs:
  
        - uses: actions/setup-node@v6
          with:
@@ -53,16 +37,19 @@ index e8171dccd..803aeb075 100644
          run: |
            bash packaging/scripts/prepare npm
            bash packaging/scripts/publish npm
-@@ -89,6 +91,8 @@ jobs:
-   publish-npm-bundled:
+@@ -96,8 +99,10 @@ jobs:
      needs: build
+     permissions:
+       contents: read
+-      id-token: write
++      # id-token: write
      runs-on: ubuntu-latest
 +    env:
 +      NPM_CONFIG_REGISTRY: https://${{ vars.LOONGDOTJS_NPM_REGISTRY }}
      steps:
        - uses: actions/checkout@v6
          with:
-@@ -102,15 +106,16 @@ jobs:
+@@ -112,15 +117,16 @@ jobs:
  
        - uses: actions/setup-node@v6
          with:
@@ -85,16 +72,19 @@ index e8171dccd..803aeb075 100644
          run: |
            bash packaging/scripts/prepare npm-bundled
            bash packaging/scripts/publish npm-bundled
-@@ -118,6 +123,8 @@ jobs:
-   publish-npm-installer:
+@@ -129,8 +135,10 @@ jobs:
      needs: build
+     permissions:
+       contents: read
+-      id-token: write
++      # id-token: write
      runs-on: ubuntu-latest
 +    env:
 +      NPM_CONFIG_REGISTRY: https://${{ vars.LOONGDOTJS_NPM_REGISTRY }}
      steps:
        - uses: actions/checkout@v6
          with:
-@@ -131,206 +138,16 @@ jobs:
+@@ -145,232 +153,16 @@ jobs:
  
        - uses: actions/setup-node@v6
          with:
@@ -120,10 +110,13 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-gem:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -      - run: git fetch --force --tags
 -
@@ -147,10 +140,13 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-pypi:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -      - run: git fetch --force --tags
 -
@@ -160,7 +156,7 @@ index e8171dccd..803aeb075 100644
 -      - run: tar -xvf dist.tar
 -
 -      - name: Setup uv with python
--        uses: astral-sh/setup-uv@v7
+-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
 -        with:
 -          enable-cache: false
 -          python-version: "3.12"
@@ -175,6 +171,7 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-homebrew:
 -    needs: build
+-    permissions: {}
 -    runs-on: ubuntu-latest
 -    steps:
 -      - name: Update Homebrew formula
@@ -185,10 +182,11 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-winget:
 -    needs: build
+-    permissions: {}
 -    runs-on: ubuntu-latest
 -    steps:
 -      - name: Publish to Winget
--        uses: vedantmgoyal2009/winget-releaser@v2
+-        uses: vedantmgoyal2009/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
 -        with:
 -          identifier: evilmartians.lefthook
 -          fork-user: mrexox
@@ -196,10 +194,13 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-distro-packages:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -
 -      - uses: actions/download-artifact@v8
@@ -226,15 +227,20 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-aur_lefthook:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    container:
 -      image: archlinux:latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -
 -      - name: Update AUR package
+-        env:
+-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
 -        run: |
 -          pacman -Syu --noconfirm
 -          pacman -S --noconfirm openssh git go base-devel curl
@@ -246,7 +252,7 @@ index e8171dccd..803aeb075 100644
 -
 -          su runner -c '
 -            mkdir -p ~/.ssh
--            echo "${{ secrets.AUR_SSH_KEY }}" > ~/.ssh/aur
+-            echo "$AUR_SSH_KEY" > ~/.ssh/aur
 -            chmod 600 ~/.ssh/aur
 -            echo "Host aur.archlinux.org" >> ~/.ssh/config
 -            echo "  IdentityFile ~/.ssh/aur" >> ~/.ssh/config
@@ -258,15 +264,20 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-aur_lefthook-bin:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    container:
 -      image: archlinux:latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -
 -      - name: Update AUR package
+-        env:
+-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
 -        run: |
 -          pacman -Syu --noconfirm
 -          pacman -S --noconfirm openssh git base-devel curl
@@ -278,7 +289,7 @@ index e8171dccd..803aeb075 100644
 -
 -          su runner -c '
 -            mkdir -p ~/.ssh
--            echo "${{ secrets.AUR_SSH_KEY }}" > ~/.ssh/aur
+-            echo "$AUR_SSH_KEY" > ~/.ssh/aur
 -            chmod 600 ~/.ssh/aur
 -            echo "Host aur.archlinux.org" >> ~/.ssh/config
 -            echo "  IdentityFile ~/.ssh/aur" >> ~/.ssh/config
@@ -290,16 +301,21 @@ index e8171dccd..803aeb075 100644
 -
 -  publish-php:
 -    needs: build
+-    permissions:
+-      contents: read
 -    runs-on: ubuntu-latest
 -    steps:
 -      - uses: actions/checkout@v6
 -        with:
+-          persist-credentials: false
 -          fetch-depth: 0
 -
 -      - name: Update PHP package
+-        env:
+-          LEFTHOOK_PHP_SSH_KEY: ${{ secrets.LEFTHOOK_PHP_SSH_KEY }}
 -        run: |
 -          mkdir -p ~/.ssh
--          echo "${{ secrets.LEFTHOOK_PHP_SSH_KEY }}" > ~/.ssh/lefthook_php
+-          echo "$LEFTHOOK_PHP_SSH_KEY" > ~/.ssh/lefthook_php
 -          chmod 600 ~/.ssh/lefthook_php
 -          echo "Host github.com" >> ~/.ssh/config
 -          echo "  IdentityFile ~/.ssh/lefthook_php" >> ~/.ssh/config
@@ -309,7 +325,7 @@ index e8171dccd..803aeb075 100644
 -
 -          bash packaging/scripts/publish php
 diff --git a/.goreleaser.yml b/.goreleaser.yml
-index fa7879587..201a67214 100644
+index 365a83033..201a67214 100644
 --- a/.goreleaser.yml
 +++ b/.goreleaser.yml
 @@ -20,6 +20,7 @@ builds:
@@ -328,22 +344,10 @@ index fa7879587..201a67214 100644
        - 386
      ignore:
        - goos: darwin
-@@ -65,7 +67,7 @@ builds:
-     flags:
-       - -trimpath
+@@ -79,6 +81,18 @@ builds:
      ldflags:
--      - -s -w -X github.com/evilmartians/lefthook/internal/version.commit={{.Commit}}
-+      - -s -w -X github.com/evilmartians/lefthook/v2/internal/version.commit={{.Commit}}
+       - -s -w -X github.com/evilmartians/lefthook/v2/internal/version.commit={{.Commit}}
  
-   - id: lefthook-linux-aarch64
-     env:
-@@ -77,7 +79,19 @@ builds:
-     flags:
-       - -trimpath
-     ldflags:
--      - -s -w -X github.com/evilmartians/lefthook/internal/version.commit={{.Commit}}
-+      - -s -w -X github.com/evilmartians/lefthook/v2/internal/version.commit={{.Commit}}
-+
 +  - id: lefthook-linux-loongarch64
 +    env:
 +      - CGO_ENABLED=0
@@ -355,9 +359,10 @@ index fa7879587..201a67214 100644
 +      - -trimpath
 +    ldflags:
 +      - -s -w -X github.com/evilmartians/lefthook/v2/internal/version.commit={{.Commit}}
- 
++
  archives:
    - id: lefthook
+     formats: [binary]
 @@ -142,6 +156,38 @@ archives:
        {{- else if eq .Arch "arm64" }}aarch64
        {{- else }}{{ .Arch }}{{ end }}
@@ -442,7 +447,7 @@ index f58d3610d..6e9b97e0c 100644
      then
        "$dir/node_modules/lefthook-${osArch}-${cpuArch}/bin/lefthook{{.Extension}}" "$@"
 diff --git a/packaging/registries/npm-bundled/package.json b/packaging/registries/npm-bundled/package.json
-index 17b512087..2add64c97 100644
+index eae61fc2f..9c7311172 100644
 --- a/packaging/registries/npm-bundled/package.json
 +++ b/packaging/registries/npm-bundled/package.json
 @@ -37,6 +37,7 @@
@@ -467,7 +472,7 @@ index b32ad0d13..deac92ae1 100755
  
  async function downloadBinary(url, dest) {
 diff --git a/packaging/registries/npm-installer/package.json b/packaging/registries/npm-installer/package.json
-index 565cb947f..8518cf716 100644
+index c841c7f23..f07c012ca 100644
 --- a/packaging/registries/npm-installer/package.json
 +++ b/packaging/registries/npm-installer/package.json
 @@ -33,7 +33,8 @@
@@ -481,7 +486,7 @@ index 565cb947f..8518cf716 100644
    "scripts": {
      "install": "node install.js"
 diff --git a/packaging/scripts/lib/globals.sh b/packaging/scripts/lib/globals.sh
-index edb9c41f3..9492e6bc3 100644
+index f8512fe37..3b19b1252 100644
 --- a/packaging/scripts/lib/globals.sh
 +++ b/packaging/scripts/lib/globals.sh
 @@ -23,4 +23,5 @@ declare -rA BINARIES=(
