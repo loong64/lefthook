@@ -23,4 +23,5 @@ declare -rA BINARIES=(
   [arm64-freebsd]="${BINS_ROOT}/for_packaging_freebsd_arm64_v8.0/lefthook"
   [arm64-openbsd]="${BINS_ROOT}/for_packaging_openbsd_arm64_v8.0/lefthook"
   [arm64-android]="${BINS_ROOT}/for_packaging_android_arm64_v8.0/lefthook"
+  [loong64-linux]="${BINS_ROOT}/for_packaging_linux_loong64/lefthook"
 )
