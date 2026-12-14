@@ -59,7 +59,7 @@ jobs:
           sed -i 's/arm64/loong64/g' packaging/registries/npm/lefthook-linux-loong64/package.json
           sed -i 's/ARM/LoongArch/g' packaging/registries/npm/lefthook-linux-loong64/package.json
           LEFTHOOK_VERSION=$(jq -r '.optionalDependencies["lefthook-linux-arm64"]' packaging/registries/npm/lefthook/package.json)
-          sed -i "/\"lefthook-linux-arm64\":/a\\    \"@lefthook-linux-loong64\": \"${LEFTHOOK_VERSION}\"," packaging/registries/npm/lefthook/package.json
+          sed -i "/\"lefthook-linux-arm64\":/a\\    \"lefthook-linux-loong64\": \"${LEFTHOOK_VERSION}\"," packaging/registries/npm/lefthook/package.json
           git add .
           git commit -m "feat: add loongarch64 platform support"
           git push origin loong64-${version} --force
